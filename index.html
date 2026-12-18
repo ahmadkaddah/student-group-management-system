@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Project 1: Student Group Management System</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef1f5;
+        --surface: #ffffff;
+        --surface-2: #f6f8fa;
+        --ink: #17202b;
+        --muted: #5b6a7a;
+        --line: #d7dee7;
+        --a: #2563eb;
+        --b: #0e7c66;
+        --c: #c26a00;
+        --u: #475569;
+        --danger: #c62828;
+        --a-soft: #e3ecfd;
+        --b-soft: #dcf0ea;
+        --c-soft: #fbeed7;
+        --u-soft: #e7ebf0;
+        --danger-soft: #fde8e8;
+        --pass: #0e7c66;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10151c;
+          --surface: #1a212c;
+          --surface-2: #151c26;
+          --ink: #e8edf3;
+          --muted: #9fb0c1;
+          --line: #2c3847;
+          --a: #6ea8ff;
+          --b: #3ec9a7;
+          --c: #f0a94e;
+          --u: #a8b8c8;
+          --danger: #ff7b7b;
+          --a-soft: #1d2f52;
+          --b-soft: #14382f;
+          --c-soft: #3d2c12;
+          --u-soft: #26313f;
+          --danger-soft: #421c22;
+          --pass: #3ec9a7;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 1040px; margin: 0 auto; padding: 28px 18px 48px; }
+      h1, h2, h3 { line-height: 1.2; margin: 0; }
+      p { margin: 0; }
+      button, select, input { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 3px solid var(--a); outline-offset: 2px; }
+
+      /* ---------- Header ---------- */
+      header { margin-bottom: 22px; }
+      .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .kicker {
+        display: inline-block;
+        font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--a);
+        background: var(--a-soft); border-radius: 999px; padding: 4px 12px;
+      }
+      .ghost-btn {
+        min-height: 36px; padding: 6px 14px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--surface);
+        font-size: 0.88rem; font-weight: 650;
+      }
+      .ghost-btn:hover { border-color: var(--a); background: var(--a-soft); }
+      h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); font-weight: 750; letter-spacing: -0.01em; margin-top: 10px; }
+      .subtitle { margin-top: 8px; font-size: 1.05rem; color: var(--muted); }
+      .try-note {
+        margin-top: 16px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 14px 16px; font-size: 0.98rem;
+      }
+      .try-note strong { color: var(--b); }
+
+      /* ---------- Panels ---------- */
+      section.panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px; margin-bottom: 18px;
+      }
+      section.panel > h2 { font-size: 1.2rem; margin-bottom: 6px; }
+      .panel-intro { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+
+      /* ---------- Sizes + Venn ---------- */
+      .overview { display: grid; grid-template-columns: 1fr 360px; gap: 22px; align-items: start; }
+      .sizes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .size-card {
+        border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+        background: var(--surface-2);
+      }
+      .size-card .tag {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 30px; height: 30px; border-radius: 8px; font-weight: 800; font-size: 1rem;
+      }
+      .size-card[data-group="U"] .tag { background: var(--u-soft); color: var(--u); }
+      .size-card[data-group="A"] .tag { background: var(--a-soft); color: var(--a); }
+      .size-card[data-group="B"] .tag { background: var(--b-soft); color: var(--b); }
+      .size-card[data-group="C"] .tag { background: var(--c-soft); color: var(--c); }
+      .size-card .name { font-weight: 650; margin-left: 8px; }
+      .size-card .count { font-size: 2rem; font-weight: 800; line-height: 1.1; margin-top: 8px; }
+      .size-card .count small { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+      .size-card .formula { color: var(--muted); font-size: 0.9rem; }
+
+      .venn-wrap { text-align: center; }
+      .venn-wrap svg { max-width: 100%; height: auto; border-radius: 12px; }
+      .venn-caption { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+      .venn-num { font-size: 17px; font-weight: 700; fill: var(--ink); }
+      .venn-label { font-size: 16px; font-weight: 800; }
+      .venn-fill { transition: opacity 0.2s ease; }
+
+      /* ---------- Member lists ---------- */
+      .members { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+      .member-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface-2); }
+      .member-box h3 { font-size: 0.98rem; margin-bottom: 10px; }
+      .member-box[data-group="A"] h3 { color: var(--a); }
+      .member-box[data-group="B"] h3 { color: var(--b); }
+      .member-box[data-group="C"] h3 { color: var(--c); }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 0.85rem; padding: 3px 10px; border-radius: 999px;
+        background: var(--surface); border: 1px solid var(--line);
+      }
+      .chip.match {
+        border-color: var(--a);
+        background: var(--a-soft);
+        font-weight: 700;
+      }
+      .chip-remove {
+        border: none; background: transparent; padding: 0; line-height: 1;
+        color: var(--muted); font-size: 0.95rem; font-weight: 700;
+      }
+      .chip-remove:hover { color: var(--danger); }
+
+      /* ---------- Controls ---------- */
+      .selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+      .field label { display: block; font-weight: 650; font-size: 0.92rem; margin-bottom: 6px; }
+      select, input[type="text"] {
+        width: 100%; min-height: 46px; padding: 10px 12px;
+        border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
+      }
+      .ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .op-btn {
+        min-height: 52px; padding: 10px 12px; border-radius: 11px;
+        border: 1px solid var(--line); background: var(--surface-2);
+        font-weight: 650; text-align: left;
+      }
+      .op-btn .sym { display: block; font-size: 1.05rem; color: var(--a); }
+      .op-btn .desc { display: block; font-size: 0.82rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
+      .op-btn:hover, .op-btn.active { border-color: var(--a); background: var(--a-soft); }
+      .op-btn.stats-btn .sym { color: var(--b); }
+      .op-btn.stats-btn:hover, .op-btn.stats-btn.active { border-color: var(--b); background: var(--b-soft); }
+
+      /* ---------- Result ---------- */
+      .result {
+        margin-top: 18px; border: 1px solid var(--line); border-radius: 12px;
+        background: var(--surface-2); padding: 16px;
+      }
+      .result h3 { font-size: 1.08rem; margin-bottom: 8px; }
+      .result .set-notation {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.95rem; overflow-wrap: anywhere; margin-bottom: 10px;
+      }
+      .result .cardinality { font-weight: 750; }
+      .result .empty-note { color: var(--muted); }
+      .stat-line {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.95rem; padding: 8px 0; border-bottom: 1px dashed var(--line);
+        overflow-wrap: anywhere;
+      }
+      .stat-line:last-of-type { border-bottom: none; }
+      .pass { color: var(--pass); font-weight: 800; }
+      .fail { color: var(--danger); font-weight: 800; }
+      .stat-detail { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+      .stat-detail p { margin-top: 6px; overflow-wrap: anywhere; }
+
+      /* ---------- Search / add ---------- */
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+      .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .action-row input { flex: 1 1 180px; min-width: 0; }
+      .action-row select { flex: 0 0 110px; }
+      .primary-btn {
+        min-height: 46px; padding: 10px 18px; border: none; border-radius: 10px;
+        background: var(--a); color: #fff; font-weight: 700; white-space: nowrap;
+      }
+      @media (prefers-color-scheme: dark) { .primary-btn { color: #0d1522; } }
+      .primary-btn.green { background: var(--b); }
+      .secondary-btn {
+        min-height: 46px; padding: 10px 14px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--surface-2); font-weight: 650;
+      }
+      .feedback { margin-top: 12px; font-size: 0.95rem; min-height: 1.5em; }
+      .feedback:empty { min-height: 0; }
+      .feedback.ok { color: var(--pass); font-weight: 600; }
+      .feedback.info { color: var(--muted); font-weight: 600; }
+      .feedback.warn { color: var(--danger); font-weight: 600; }
+
+      footer { color: var(--muted); font-size: 0.9rem; padding: 4px 2px 0; }
+      footer p + p { margin-top: 6px; }
+
+      @media (max-width: 820px) {
+        .overview { grid-template-columns: 1fr; }
+        .venn-wrap { order: -1; }
+        .members { grid-template-columns: 1fr; }
+        .two-col { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 560px) {
+        main { padding: 20px 14px 40px; }
+        section.panel { padding: 16px 14px; }
+        .ops { grid-template-columns: 1fr 1fr; }
+        .selectors { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .sizes { gap: 10px; }
+        .size-card .count { font-size: 1.7rem; }
+      }
+      @media (max-width: 380px) {
+        .ops { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="header-top">
+          <span class="kicker">Discrete Mathematics · Project 1</span>
+          <button type="button" class="ghost-btn" id="reset-btn">Reset sample data</button>
+        </div>
+        <h1>Student Group Management System</h1>
+        <p class="subtitle">Discrete Mathematics — Ahmad Mansour Kaddah</p>
+        <p class="try-note">
+          <strong>Try it yourself:</strong> run set operations directly in your
+          browser, highlight exact regions on the Venn diagram, search with
+          highlight, and add or remove students live.
+        </p>
+      </header>
+
+      <section class="panel" aria-labelledby="groups-heading">
+        <h2 id="groups-heading">The class and the course groups</h2>
+        <p class="panel-intro">
+          U is the universal set of unique student first names in the class.
+          A, B, and C are the course groups. Removing a student from a course
+          group keeps them in U unless you only care about active enrollments.
+        </p>
+        <div class="overview">
+          <div class="sizes" id="sizes"></div>
+          <figure class="venn-wrap" style="margin:0">
+            <svg viewBox="0 0 400 355" role="img" aria-label="Venn diagram of A, B, and C inside U">
+              <defs>
+                <!-- Circle geometries -->
+                <g id="geom-a"><circle cx="150" cy="135" r="92" /></g>
+                <g id="geom-b"><circle cx="250" cy="135" r="92" /></g>
+                <g id="geom-c"><circle cx="200" cy="215" r="92" /></g>
+
+                <!-- Masks for exact regions -->
+                <mask id="mask-only-a">
+                  <rect width="400" height="355" fill="#000" />
+                  <use href="#geom-a" fill="#fff" />
+                  <use href="#geom-b" fill="#000" />
+                  <use href="#geom-c" fill="#000" />
+                </mask>
+                <mask id="mask-only-b">
+                  <rect width="400" height="355" fill="#000" />
+                  <use href="#geom-b" fill="#fff" />
+                  <use href="#geom-a" fill="#000" />
+                  <use href="#geom-c" fill="#000" />
+                </mask>
+                <mask id="mask-only-c">
+                  <rect width="400" height="355" fill="#000" />
+                  <use href="#geom-c" fill="#fff" />
+                  <use href="#geom-a" fill="#000" />
+                  <use href="#geom-b" fill="#000" />
+                </mask>
+                <mask id="mask-ab-only">
+                  <rect width="400" height="355" fill="#000" />
+                  <use href="#geom-a" fill="#fff" />
+                  <use href="#geom-c" fill="#000" />
+                  <mask id="sub-b">
+                    <rect width="400" height="355" fill="#000" />
+                    <use href="#geom-b" fill="#fff" />
+                  </mask>
+                </mask>
+                <mask id="mask-ab">
+                  <rect width="400" height="355" fill="#000" />
+                  <g id="m-ab-inner"><use href="#geom-a" fill="#fff" /></g>
+                </mask>
+                <mask id="mask-ac">
+                  <rect width="400" height="355" fill="#000" />
+                  <use href="#geom-a" fill="#fff" />
+                </mask>
+                <mask id="mask-bc">
+                  <rect width="400" height="355" fill="#000" />
+                  <use href="#geom-b" fill="#fff" />
+                </mask>
+                <mask id="mask-abc">
+                  <rect width="400" height="355" fill="#000" />
+                  <use href="#geom-a" fill="#fff" />
+                </mask>
+                <mask id="mask-outside">
+                  <rect width="400" height="355" fill="#fff" />
+                  <use href="#geom-a" fill="#000" />
+                  <use href="#geom-b" fill="#000" />
+                  <use href="#geom-c" fill="#000" />
+                </mask>
+              </defs>
+
+              <!-- U frame -->
+              <rect x="6" y="6" width="388" height="343" rx="14" fill="#94a3b8" fill-opacity="0.08" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" />
+              <text x="18" y="28" font-size="13" font-weight="700" fill="#64748b">U</text>
+
+              <!-- Exact region fills controlled by JS -->
+              <rect id="fill-outside" x="6" y="6" width="388" height="343" rx="14" mask="url(#mask-outside)" fill="#64748b" opacity="0.05" class="venn-fill" />
+
+              <circle id="fill-only-a" cx="150" cy="135" r="92" fill="#2563eb" opacity="0.16" class="venn-fill" />
+              <circle id="fill-only-b" cx="250" cy="135" r="92" fill="#0e7c66" opacity="0.16" class="venn-fill" />
+              <circle id="fill-only-c" cx="200" cy="215" r="92" fill="#c26a00" opacity="0.16" class="venn-fill" />
+
+              <!-- Pairwise & triple region overlays using clip/mask groups -->
+              <g id="regions-exact"></g>
+
+              <!-- Circle outlines -->
+              <circle cx="150" cy="135" r="92" fill="none" stroke="#2563eb" stroke-width="2" />
+              <circle cx="250" cy="135" r="92" fill="none" stroke="#0e7c66" stroke-width="2" />
+              <circle cx="200" cy="215" r="92" fill="none" stroke="#c26a00" stroke-width="2" />
+
+              <text class="venn-label" x="76" y="62" fill="#2563eb">A</text>
+              <text class="venn-label" x="316" y="62" fill="#0e7c66">B</text>
+              <text class="venn-label" x="200" y="336" fill="#c26a00" text-anchor="middle">C</text>
+              <text class="venn-num" id="v-only-a" x="102" y="116" text-anchor="middle"></text>
+              <text class="venn-num" id="v-only-b" x="298" y="116" text-anchor="middle"></text>
+              <text class="venn-num" id="v-only-c" x="200" y="294" text-anchor="middle"></text>
+              <text class="venn-num" id="v-ab" x="200" y="106" text-anchor="middle"></text>
+              <text class="venn-num" id="v-ac" x="142" y="206" text-anchor="middle"></text>
+              <text class="venn-num" id="v-bc" x="258" y="206" text-anchor="middle"></text>
+              <text class="venn-num" id="v-abc" x="200" y="170" text-anchor="middle"></text>
+            </svg>
+            <figcaption class="venn-caption" id="venn-caption"></figcaption>
+          </figure>
+        </div>
+        <div class="members" id="members"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="ops-heading">
+        <h2 id="ops-heading">Try the set operations</h2>
+        <p class="panel-intro">Choose a first and a second group, then press an operation.</p>
+        <div class="selectors">
+          <div class="field">
+            <label for="first-group">First group</label>
+            <select id="first-group">
+              <option value="A" selected>A — Programming</option>
+              <option value="B">B — Databases</option>
+              <option value="C">C — Computer Networks</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="second-group">Second group</label>
+            <select id="second-group">
+              <option value="A">A — Programming</option>
+              <option value="B" selected>B — Databases</option>
+              <option value="C">C — Computer Networks</option>
+            </select>
+          </div>
+        </div>
+        <div class="ops">
+          <button type="button" class="op-btn" data-op="union" aria-pressed="false">
+            <span class="sym">A ∪ B</span>Union
+            <span class="desc">In at least one of them</span>
+          </button>
+          <button type="button" class="op-btn" data-op="intersection" aria-pressed="true">
+            <span class="sym">A ∩ B</span>Intersection
+            <span class="desc">In both groups</span>
+          </button>
+          <button type="button" class="op-btn" data-op="difference" aria-pressed="false">
+            <span class="sym">A − B</span>Difference
+            <span class="desc">First group only, not the second</span>
+          </button>
+          <button type="button" class="op-btn" data-op="symmetric" aria-pressed="false">
+            <span class="sym">A △ B</span>Symmetric difference
+            <span class="desc">In exactly one of them</span>
+          </button>
+          <button type="button" class="op-btn" data-op="complement" aria-pressed="false">
+            <span class="sym">U − A</span>Complement of first group
+            <span class="desc">In the class, but not in the first group</span>
+          </button>
+          <button type="button" class="op-btn stats-btn" data-op="statistics" aria-pressed="false">
+            <span class="sym">|A ∪ B| = ?</span>Statistics &amp; counting checks
+            <span class="desc">Addition principle and inclusion–exclusion</span>
+          </button>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="search-heading">
+        <h2 id="search-heading">Search and manage students</h2>
+        <p class="panel-intro">Letters and spaces only (apostrophes allowed); case-insensitive matching.</p>
+        <div class="two-col">
+          <div>
+            <div class="field">
+              <label for="search-input">Search &amp; highlight student</label>
+              <div class="action-row">
+                <input type="text" id="search-input" placeholder="e.g. Ahmad" autocomplete="off" />
+                <button type="button" class="primary-btn" id="search-btn">Search</button>
+                <button type="button" class="secondary-btn" id="clear-search-btn">Clear</button>
+              </div>
+            </div>
+            <p class="feedback" id="search-feedback" aria-live="polite"></p>
+          </div>
+          <div>
+            <div class="field">
+              <label for="add-input">Add a student to a course group</label>
+              <div class="action-row">
+                <select id="add-group" aria-label="Target group for adding">
+                  <option value="A" selected>Group A</option>
+                  <option value="B">Group B</option>
+                  <option value="C">Group C</option>
+                </select>
+                <input type="text" id="add-input" placeholder="Student first name" autocomplete="off" />
+                <button type="button" class="primary-btn green" id="add-btn">Add</button>
+              </div>
+            </div>
+            <p class="feedback" id="add-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          Sample course groups for demonstration. Changes update all sets, Venn
+          regions, and counting checks immediately.
+        </p>
+        <p>Discrete Mathematics: sets, operations, Venn diagrams, and inclusion–exclusion.</p>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+
+      var INITIAL_U = [
+        "Mohammad", "Hala", "Sohaib", "Youssef", "Ahmad", "Amro", "Rand",
+        "Jana", "Bushra", "Yazan", "Qusai", "Sara", "Mayyadah", "Khaled",
+        "Amir", "Mahmoud", "Hani", "Ali", "Leen", "Kareem",
+        "Ragad", "Mariam", "Osama", "Baraa", "Islam", "Ammar", "Sham",
+        "Ward", "Dea'a", "Nour"
+      ];
+
+      var INITIAL_GROUPS = {
+        A: { title: "Programming", members: [
+          "Hala", "Sohaib", "Ahmad", "Amro", "Jana", "Bushra", "Qusai",
+          "Sara", "Khaled", "Amir", "Hani", "Ali", "Leen", "Kareem",
+          "Mariam", "Osama", "Islam", "Ammar", "Ward", "Dea'a"
+        ]},
+        B: { title: "Databases", members: [
+          "Mohammad", "Sohaib", "Ahmad", "Rand", "Bushra", "Qusai",
+          "Mayyadah", "Amir", "Hani", "Youssef", "Kareem", "Mariam",
+          "Baraa", "Ammar", "Ward", "Nour"
+        ]},
+        C: { title: "Computer Networks", members: [
+          "Hala", "Ahmad", "Rand", "Yazan", "Sara", "Amir", "Hani",
+          "Leen", "Ragad", "Baraa", "Ammar", "Dea'a"
+        ]}
+      };
+
+      var U = new Set();
+      var GROUPS = {};
+      var highlightedStudent = null;
+      var lastOp = "intersection";
+
+      function loadInitialState() {
+        U = new Set(INITIAL_U);
+        GROUPS = {
+          A: { title: INITIAL_GROUPS.A.title, set: new Set(INITIAL_GROUPS.A.members) },
+          B: { title: INITIAL_GROUPS.B.title, set: new Set(INITIAL_GROUPS.B.members) },
+          C: { title: INITIAL_GROUPS.C.title, set: new Set(INITIAL_GROUPS.C.members) }
+        };
+        highlightedStudent = null;
+      }
+
+      function normalizeKey(str) {
+        return String(str)
+          .toLowerCase()
+          .replace(/['’`]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function isValidName(raw) {
+        var trimmed = raw.trim();
+        if (!trimmed) return false;
+        return /^[A-Za-z\u0600-\u06FF\s'’`-]+$/.test(trimmed) && /[A-Za-z\u0600-\u06FF]/.test(trimmed);
+      }
+
+      function sorted(set) {
+        return Array.from(set).sort(function (x, y) { return x.localeCompare(y); });
+      }
+      function union(a, b) {
+        var out = new Set(a);
+        b.forEach(function (x) { out.add(x); });
+        return out;
+      }
+      function intersection(a, b) {
+        var out = new Set();
+        a.forEach(function (x) { if (b.has(x)) out.add(x); });
+        return out;
+      }
+      function difference(a, b) {
+        var out = new Set();
+        a.forEach(function (x) { if (!b.has(x)) out.add(x); });
+        return out;
+      }
+      function symmetricDifference(a, b) {
+        return union(difference(a, b), difference(b, a));
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+      function chips(set, groupKey, removable) {
+        return sorted(set).map(function (name) {
+          var isMatch = highlightedStudent && normalizeKey(name) === normalizeKey(highlightedStudent);
+          var btn = removable
+            ? '<button type="button" class="chip-remove" data-group="' + groupKey + '" data-student="' + esc(name) + '" aria-label="Remove ' + esc(name) + ' from ' + groupKey + '">×</button>'
+            : "";
+          return '<span class="chip' + (isMatch ? " match" : "") + '">' + esc(name) + btn + "</span>";
+        }).join("");
+      }
+      function setNotation(set) {
+        var items = sorted(set);
+        return items.length ? "{ " + items.join(", ") + " }" : "∅ (empty set)";
+      }
+
+      var firstSel = document.getElementById("first-group");
+      var secondSel = document.getElementById("second-group");
+      var addGroupSel = document.getElementById("add-group");
+      var resultBox = document.getElementById("result");
+
+      function buildExactVennRegions() {
+        var container = document.getElementById("regions-exact");
+        var defs = document.querySelector("svg defs");
+        var svgNS = "http://www.w3.org/2000/svg";
+
+        var circles = {
+          A: { cx: 150, cy: 135, r: 92 },
+          B: { cx: 250, cy: 135, r: 92 },
+          C: { cx: 200, cy: 215, r: 92 }
+        };
+
+        function createClip(id, keys) {
+          var clip = document.createElementNS(svgNS, "clipPath");
+          clip.setAttribute("id", id);
+          keys.forEach(function (k) {
+            var c = document.createElementNS(svgNS, "circle");
+            c.setAttribute("cx", circles[k].cx);
+            c.setAttribute("cy", circles[k].cy);
+            c.setAttribute("r", circles[k].r);
+            clip.appendChild(c);
+          });
+          defs.appendChild(clip);
+        }
+
+        createClip("clip-ab", ["A", "B"]);
+        createClip("clip-ac", ["A", "C"]);
+        createClip("clip-bc", ["B", "C"]);
+
+        var regions = [
+          { id: "reg-onlyA", fill: "#2563eb", clip: null },
+          { id: "reg-onlyB", fill: "#0e7c66", clip: null },
+          { id: "reg-onlyC", fill: "#c26a00", clip: null },
+          { id: "reg-ab", fill: "#2563eb", clip: "clip-ab" },
+          { id: "reg-ac", fill: "#4f46e5", clip: "clip-ac" },
+          { id: "reg-bc", fill: "#0d9488", clip: "clip-bc" },
+          { id: "reg-abc", fill: "#d97706", clip: "clip-ab" }
+        ];
+
+        regions.forEach(function (r) {
+          var rect = document.createElementNS(svgNS, "rect");
+          rect.setAttribute("id", r.id);
+          rect.setAttribute("x", "0");
+          rect.setAttribute("y", "0");
+          rect.setAttribute("width", "400");
+          rect.setAttribute("height", "355");
+          rect.setAttribute("fill", r.fill);
+          rect.setAttribute("opacity", "0.08");
+          rect.setAttribute("class", "venn-fill");
+          if (r.clip) rect.setAttribute("clip-path", "url(#" + r.clip + ")");
+          container.appendChild(rect);
+        });
+
+        // Hide base fills since exact regions cover all areas
+        ["fill-only-a", "fill-only-b", "fill-only-c"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.style.display = "none";
+        });
+      }
+
+      function highlightVenn(op, x, y) {
+        var allRegs = ["reg-onlyA", "reg-onlyB", "reg-onlyC", "reg-ab", "reg-ac", "reg-bc", "reg-abc"];
+        var outsideEl = document.getElementById("fill-outside");
+
+        var A = GROUPS.A.set, B = GROUPS.B.set, C = GROUPS.C.set;
+        var hasTriple = intersection(intersection(A, B), C).size > 0;
+
+        var active = new Set();
+        var highlightOutside = false;
+
+        if (op === "statistics") {
+          allRegs.forEach(function (id) { active.add(id); });
+          highlightOutside = true;
+        } else if (op === "complement") {
+          ["A", "B", "C"].forEach(function (k) {
+            if (k !== x) {
+              active.add("reg-only" + k);
+              if (k === "A" || k === "B") active.add("reg-ab");
+              if (k === "A" || k === "C") active.add("reg-ac");
+              if (k === "B" || k === "C") active.add("reg-bc");
+            }
+          });
+          if (x !== "A" && x !== "B" && x !== "C") active.add("reg-abc");
+          highlightOutside = true;
+        } else {
+          var sets = new Set([x]);
+          if (op !== "difference") sets.add(y);
+
+          if (op === "union") {
+            if (sets.has("A")) { active.add("reg-onlyA"); active.add("reg-ab"); active.add("reg-ac"); }
+            if (sets.has("B")) { active.add("reg-onlyB"); active.add("reg-ab"); active.add("reg-bc"); }
+            if (sets.has("C")) { active.add("reg-onlyC"); active.add("reg-ac"); active.add("reg-bc"); }
+            if (sets.size >= 2) active.add("reg-abc");
+          } else if (op === "intersection") {
+            if (x === y) {
+              active.add("reg-only" + x);
+              if (x === "A") { active.add("reg-ab"); active.add("reg-ac"); }
+              if (x === "B") { active.add("reg-ab"); active.add("reg-bc"); }
+              if (x === "C") { active.add("reg-ac"); active.add("reg-bc"); }
+              active.add("reg-abc");
+            } else {
+              var pair = [x, y].sort().join("");
+              active.add("reg-" + pair.toLowerCase());
+              if (hasTriple) active.add("reg-abc");
+            }
+          } else if (op === "difference") {
+            active.add("reg-only" + x);
+          } else if (op === "symmetric") {
+            if (x !== y) {
+              active.add("reg-only" + x);
+              active.add("reg-only" + y);
+              var third = ["A", "B", "C"].find(function (k) { return k !== x && k !== y; });
+              if (third === "C") active.add("reg-ac");
+              if (third === "B") active.add("reg-ab");
+              if (third === "A") active.add("reg-bc");
+            }
+          }
+        }
+
+        allRegs.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.setAttribute("opacity", active.has(id) ? "0.48" : "0.06");
+        });
+        outsideEl.setAttribute("opacity", highlightOutside ? "0.35" : "0.05");
+      }
+
+      function renderSizes() {
+        var cards = [
+          { key: "U", name: "Whole class", set: U },
+          { key: "A", name: GROUPS.A.title, set: GROUPS.A.set },
+          { key: "B", name: GROUPS.B.title, set: GROUPS.B.set },
+          { key: "C", name: GROUPS.C.title, set: GROUPS.C.set }
+        ];
+        document.getElementById("sizes").innerHTML = cards.map(function (c) {
+          return '<div class="size-card" data-group="' + c.key + '">' +
+            '<span class="tag">' + c.key + '</span><span class="name">' + esc(c.name) + "</span>" +
+            '<div class="count">' + c.set.size + " <small>students</small></div>" +
+            '<div class="formula">|' + c.key + "| = " + c.set.size + "</div></div>";
+        }).join("");
+      }
+
+      function renderMembers() {
+        document.getElementById("members").innerHTML = ["A", "B", "C"].map(function (key) {
+          var g = GROUPS[key];
+          return '<div class="member-box" data-group="' + key + '">' +
+            "<h3>" + key + " — " + esc(g.title) + " (" + g.set.size + ")</h3>" +
+            '<div class="chips">' + chips(g.set, key, true) + "</div></div>";
+        }).join("");
+      }
+
+      function renderVenn() {
+        var A = GROUPS.A.set, B = GROUPS.B.set, C = GROUPS.C.set;
+        var counts = {
+          "v-only-a": difference(difference(A, B), C).size,
+          "v-only-b": difference(difference(B, A), C).size,
+          "v-only-c": difference(difference(C, A), B).size,
+          "v-ab": difference(intersection(A, B), C).size,
+          "v-ac": difference(intersection(A, C), B).size,
+          "v-bc": difference(intersection(B, C), A).size,
+          "v-abc": intersection(intersection(A, B), C).size
+        };
+        Object.keys(counts).forEach(function (id) {
+          document.getElementById(id).textContent = counts[id];
+        });
+        var none = difference(U, union(union(A, B), C)).size;
+        document.getElementById("venn-caption").textContent =
+          "Outside all three groups (U − (A ∪ B ∪ C)): " + none + ".";
+      }
+
+      function renderAll() {
+        renderSizes();
+        renderMembers();
+        renderVenn();
+      }
+
+      function showResult(title, set) {
+        var html = "<h3>" + esc(title) + "</h3>" +
+          '<p class="set-notation">' + esc(title) + " = " + esc(setNotation(set)) + "</p>";
+        if (set.size) {
+          html += '<div class="chips">' + chips(set, null, false) + "</div>";
+        } else {
+          html += '<p class="empty-note">No students match — the result is ∅.</p>';
+        }
+        html += '<p class="cardinality" style="margin-top:12px">|result| = ' + set.size + "</p>";
+        resultBox.innerHTML = html;
+      }
+
+      function showStatistics() {
+        var A = GROUPS.A.set, B = GROUPS.B.set, C = GROUPS.C.set;
+        var pairs = [["A", "B"], ["A", "C"], ["B", "C"]];
+        var lines = pairs.map(function (pair) {
+          var x = pair[0], y = pair[1];
+          var gx = GROUPS[x].set, gy = GROUPS[y].set;
+          var u = union(gx, gy).size;
+          var inter = intersection(gx, gy).size;
+          var ok = u === gx.size + gy.size - inter;
+          return '<div class="stat-line">|' + x + " ∪ " + y + "| = " +
+            gx.size + " + " + gy.size + " − " + inter + " = " + u +
+            ' <span class="' + (ok ? "pass" : "fail") + '">' + (ok ? "PASS" : "FAIL") + "</span></div>";
+        }).join("");
+
+        var triple = intersection(intersection(A, B), C);
+        var all = union(union(A, B), C);
+        var total = A.size + B.size + C.size
+          - intersection(A, B).size - intersection(A, C).size - intersection(B, C).size
+          + triple.size;
+        var none = difference(U, all);
+
+        resultBox.innerHTML =
+          "<h3>Statistics and counting checks</h3>" + lines +
+          '<div class="stat-line">Inclusion–exclusion: |A ∪ B ∪ C| = ' + total +
+          ' <span class="' + (total === all.size ? "pass" : "fail") + '">' + (total === all.size ? "PASS" : "FAIL") + "</span></div>" +
+          '<div class="stat-detail">' +
+          "<p>|A ∪ B ∪ C| = |A| + |B| + |C| − |A ∩ B| − |A ∩ C| − |B ∩ C| + |A ∩ B ∩ C| = " +
+          A.size + " + " + B.size + " + " + C.size + " − " +
+          intersection(A, B).size + " − " + intersection(A, C).size + " − " +
+          intersection(B, C).size + " + " + triple.size + " = " + total + "</p>" +
+          "<p><strong>All three courses (A ∩ B ∩ C):</strong> " +
+          esc(sorted(triple).join(", ") || "none") + " — |result| = " + triple.size + "</p>" +
+          "<p><strong>In no course (U − (A ∪ B ∪ C)):</strong> " +
+          esc(sorted(none).join(", ") || "none") + " — |result| = " + none.size + "</p>" +
+          "</div>";
+      }
+
+      function runOperation(op) {
+        lastOp = op;
+        var x = firstSel.value, y = secondSel.value;
+        var gx = GROUPS[x].set, gy = GROUPS[y].set;
+        document.querySelectorAll(".op-btn").forEach(function (btn) {
+          var active = btn.getAttribute("data-op") === op;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        highlightVenn(op, x, y);
+
+        if (op === "union") showResult(x + " ∪ " + y, union(gx, gy));
+        else if (op === "intersection") showResult(x + " ∩ " + y, intersection(gx, gy));
+        else if (op === "difference") showResult(x + " − " + y, difference(gx, gy));
+        else if (op === "symmetric") showResult(x + " △ " + y, symmetricDifference(gx, gy));
+        else if (op === "complement") showResult("U − " + x, difference(U, gx));
+        else if (op === "statistics") showStatistics();
+      }
+
+      document.querySelectorAll(".op-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          runOperation(btn.getAttribute("data-op"));
+        });
+      });
+
+      function onSelectorChange() {
+        if (lastOp) runOperation(lastOp);
+      }
+      firstSel.addEventListener("change", onSelectorChange);
+      secondSel.addEventListener("change", onSelectorChange);
+
+      function findStudent(raw) {
+        var target = normalizeKey(raw);
+        var found = null;
+        U.forEach(function (existing) {
+          if (normalizeKey(existing) === target) found = existing;
+        });
+        if (found) return found;
+        var cleaned = raw.trim().replace(/\s+/g, " ");
+        return cleaned.split(" ").map(function (word) {
+          return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+        }).join(" ");
+      }
+
+      var searchInput = document.getElementById("search-input");
+      var searchFeedback = document.getElementById("search-feedback");
+
+      function doSearch() {
+        if (!isValidName(searchInput.value)) {
+          searchFeedback.className = "feedback warn";
+          searchFeedback.textContent = "Enter a valid student name (letters only).";
+          return;
+        }
+        var student = findStudent(searchInput.value);
+        if (!U.has(student)) {
+          highlightedStudent = null;
+          renderMembers();
+          searchFeedback.className = "feedback warn";
+          searchFeedback.textContent = student + " is not in U.";
+          return;
+        }
+        highlightedStudent = student;
+        renderMembers();
+        var courses = ["A", "B", "C"]
+          .filter(function (key) { return GROUPS[key].set.has(student); })
+          .map(function (key) { return key + " (" + GROUPS[key].title + ")"; });
+        searchFeedback.className = "feedback ok";
+        searchFeedback.textContent = courses.length
+          ? student + " is in: " + courses.join(", ") + "."
+          : student + " is in U, but in no course group.";
+      }
+
+      document.getElementById("search-btn").addEventListener("click", doSearch);
+      document.getElementById("clear-search-btn").addEventListener("click", function () {
+        searchInput.value = "";
+        highlightedStudent = null;
+        searchFeedback.className = "feedback";
+        searchFeedback.textContent = "";
+        renderMembers();
+      });
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") doSearch();
+      });
+
+      var addInput = document.getElementById("add-input");
+      var addFeedback = document.getElementById("add-feedback");
+
+      function doAdd() {
+        if (!isValidName(addInput.value)) {
+          addFeedback.className = "feedback warn";
+          addFeedback.textContent = "Enter a valid student name (letters only).";
+          return;
+        }
+        var key = addGroupSel.value;
+        var group = GROUPS[key].set;
+        var student = findStudent(addInput.value);
+        if (group.has(student)) {
+          addFeedback.className = "feedback warn";
+          addFeedback.textContent = student + " is already in " + key + ".";
+          return;
+        }
+        var addedToU = !U.has(student);
+        group.add(student);
+        U.add(student);
+        addInput.value = "";
+        addFeedback.className = "feedback ok";
+        addFeedback.textContent =
+          student + " added to " + key + (addedToU ? " (and added to U)" : "") +
+          ". Now |" + key + "| = " + group.size + ", |U| = " + U.size + ".";
+        renderAll();
+        runOperation(lastOp);
+      }
+
+      document.getElementById("add-btn").addEventListener("click", doAdd);
+      addInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") doAdd();
+      });
+
+      document.getElementById("members").addEventListener("click", function (e) {
+        var btn = e.target.closest(".chip-remove");
+        if (!btn) return;
+        var key = btn.getAttribute("data-group");
+        var student = btn.getAttribute("data-student");
+        GROUPS[key].set.delete(student);
+
+        var stillInAny = ["A", "B", "C"].some(function (k) { return GROUPS[k].set.has(student); });
+        if (!stillInAny && highlightedStudent === student) {
+          highlightedStudent = null;
+        }
+        addFeedback.className = "feedback info";
+        addFeedback.textContent = stillInAny
+          ? "Removed " + student + " from " + key + "."
+          : "Removed " + student + " from " + key + " — now in U only (no course).";
+        renderAll();
+        runOperation(lastOp);
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", function () {
+        loadInitialState();
+        searchInput.value = "";
+        addInput.value = "";
+        searchFeedback.className = "feedback";
+        searchFeedback.textContent = "";
+        addFeedback.className = "feedback ok";
+        addFeedback.textContent = "Sample data restored.";
+        renderAll();
+        runOperation(lastOp);
+      });
+
+      buildExactVennRegions();
+      loadInitialState();
+      renderAll();
+      runOperation(lastOp);
+    </script>
+  </body>
+</html>
