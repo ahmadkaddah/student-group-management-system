@@ -1,4 +1,16 @@
+<div align="center">
+
 # 👥 Project 1: Student Group Management System
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
+
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open-2ea44f?style=for-the-badge)](https://ahmadkaddah.github.io/student-group-management-system/)
+
+<img src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fahmadkaddah.github.io%2Fstudent-group-management-system%2F?w=1200" alt="student-group-management-system screenshot" width="800">
+
+</div>
+
+---
 
 Discrete Mathematics project by Ahmad Mansour Kaddah (Jadara University).
 
@@ -12,10 +24,6 @@ course groups: A Programming, B Databases and C Computer Networks.
 نسخة موقع تفاعلي من المشروع، انجهزت بمساعدة أدوات ذكاء اصطناعي بدل العرض
 التقديمي. بتوضح عمليات المجموعات (الاتحاد، التقاطع، الفرق، الفرق المتماثل،
 المتممة) على ثلاث مجموعات مواد: A البرمجة، B قواعد البيانات، C شبكات الحاسوب.
-
-## Live demo | التجربة المباشرة
-
-👉 https://ahmadkaddah.github.io/student-group-management-system/
 
 ## Features | المميزات
 
@@ -31,12 +39,12 @@ course groups: A Programming, B Databases and C Computer Networks.
 
 ## Built with | التقنيات المستخدمة
 
-- HTML
-- CSS
-- JavaScript
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
 
-## Run locally | التشغيل محلياً
+---
 
-Open `index.html` in any browser.
+<div align="center">
 
-افتح ملف `index.html` في أي متصفح.
+Made by [Ahmad Kaddah](https://github.com/ahmadkaddah) ✨
+
+</div>
