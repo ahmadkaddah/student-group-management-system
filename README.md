@@ -6,7 +6,7 @@
 
 [![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open-2ea44f?style=for-the-badge)](https://ahmadkaddah.github.io/student-group-management-system/)
 
-<img src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fahmadkaddah.github.io%2Fstudent-group-management-system%2F?w=1200" alt="student-group-management-system screenshot" width="800">
+<img src="assets/banner.svg" alt="student-group-management-system banner" width="800">
 
 </div>
 
